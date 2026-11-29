@@ -16,6 +16,7 @@ def show_heatmap( matrix,
         plt.close()
     else:
         plt.show()
+    return plt
 
 def plot_txt(x_dict,
              y_dict,
@@ -35,4 +36,5 @@ def plot_txt(x_dict,
              1.1*max(y_dict.values()))
     plt.axline((0, 0), (1, 1))
     plt.grid()
-    plt.show()
+    return plt
+#    plt.show()
