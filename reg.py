@@ -7,6 +7,7 @@ from sklearn.gaussian_process.kernels import RBF
 from scipy.stats import pearsonr
 from dataclasses import dataclass,field
 from sklearn.decomposition import PCA
+import plot
 import dataset 
 
 class DescDataset(object):
@@ -73,6 +74,19 @@ class DescDataset(object):
                 print(f"{self.feats[i]},{cord_i:.4f}")
         helper(0)
         helper(1)
+
+    def plot( self,
+              x="feats",
+              y="samples"):
+        data=self.df['data'].to_list()
+        x_col=self.df[x].to_list()
+        y_col=self.df[y].to_list()
+        x_dict=dict(zip(data,x_col))
+        y_dict=dict(zip(data,y_col))
+        plot.plot_txt( x_dict,
+                       y_dict,
+                       x_label=x,
+                       y_label=y).show()
 
 @dataclass
 class RegOutput(object):
@@ -148,7 +162,7 @@ def regression(desc_path):
 
 def linear_reg(desc_path):
     desc=DescDataset.read(desc_path)
-    desc.pca()
+    raise Exception(desc.plot())
     alg=LinearAlg()
     X,y=desc.to_array()
     alg.fit(X,y)
