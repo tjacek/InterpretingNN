@@ -76,9 +76,10 @@ class DescDataset(object):
         helper(1)
 
     def plot( self,
-              x="feats",
-              y="samples"):
+              x="kurtosis(RF)",
+              y="target"):
         data=self.df['data'].to_list()
+        print(self.feats)
         x_col=self.df[x].to_list()
         y_col=self.df[y].to_list()
         x_dict=dict(zip(data,x_col))
@@ -120,7 +121,7 @@ class LinearAlg:
         reg=cls()
         reg.fit(train.X,train.y)
         y_pred=reg.reg.predict(test.X)
-        return reg,(y_pred[0],test.y)
+        return (y_pred[0],test.y)
 
     def show(self,feats):
         for feat_i,coef_i in zip(feats,self.reg.coef_):
@@ -139,10 +140,11 @@ class GaussAlg:
     def exp(cls,train,test):
         reg=cls()
         reg.fit(train.X,train.y)
-        y_pred=reg.reg.predict(test.X)
-        return reg,(y_pred[0],test.y)
+        y_pred,std=reg.reg.predict(test.X,
+                                   return_std=True)
+        return y_pred[0],std,test.y
 
-def regression(desc_path):
+def _regression(desc_path):
     desc=DescDataset.read(desc_path)
     alg=GaussAlg
     names,models,results=[],[],[]
@@ -168,9 +170,20 @@ def linear_reg(desc_path):
     alg.fit(X,y)
     alg.show(desc.feats)
 
+def gauss_reg(desc_path):
+    desc=DescDataset.read(desc_path)
+    alg=GaussAlg
+    for pairs_i,data_i in desc.leve_one_out():
+        pairs_i.norm()
+        pred_i,std_i,true_i= alg.exp( pairs_i.train,
+                                      pairs_i.test)
+        print(data_i)
+        print(pred_i-true_i)
+        print(std_i)
+ 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument("--alg_type", type=str,default="logistic")
     parser.add_argument("--desc", type=str,default="uci/desc.txt")
     args=parser.parse_args()
-    linear_reg( args.desc)
+    gauss_reg( args.desc)
