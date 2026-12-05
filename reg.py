@@ -55,6 +55,11 @@ class DescDataset(object):
             data_i = test_df["data"].iloc[0]
             yield pairs,data_i 
 
+    def loo_iter(self,fun):
+        for pairs_i,data_i in self.leve_one_out():
+            pairs_i.norm()
+            yield fun( pairs_i.train,
+                           pairs_i.test)
     def corl(self):
         taboo=set(['data',self.target])
         arr_target=self.df[self.target].to_list()
@@ -173,13 +178,15 @@ def linear_reg(desc_path):
 def gauss_reg(desc_path):
     desc=DescDataset.read(desc_path)
     alg=GaussAlg
-    for pairs_i,data_i in desc.leve_one_out():
-        pairs_i.norm()
-        pred_i,std_i,true_i= alg.exp( pairs_i.train,
-                                      pairs_i.test)
-        print(data_i)
-        print(pred_i-true_i)
-        print(std_i)
+    out=list(desc.loo_iter(alg()))
+    print(out)
+#    for pairs_i,data_i in desc.leve_one_out():
+#        pairs_i.norm()
+#        pred_i,std_i,true_i= alg.exp( pairs_i.train,
+#                                      pairs_i.test)
+#        print(data_i)
+#        print(pred_i-true_i)
+#        print(std_i)
  
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
