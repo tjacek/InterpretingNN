@@ -2,7 +2,6 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import GradientBoostingClassifier
 from sklearn import svm
-import shap
 
 class Clf(object):
 
@@ -29,6 +28,9 @@ class RF(Clf):
     def __init__(self):
         self.model=RandomForestClassifier(class_weight="balanced") 
     
+    def get_trees(self):
+        return self.model.estimators_
+
 class GRAD(Clf):
     NAME="GRAD"
     def __init__(self):
