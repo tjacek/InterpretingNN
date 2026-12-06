@@ -55,11 +55,13 @@ class DescDataset(object):
             data_i = test_df["data"].iloc[0]
             yield pairs,data_i 
 
-    def loo_iter(self,fun):
+    def loo_exp(self,fun):
+        output=[]
         for pairs_i,data_i in self.leve_one_out():
             pairs_i.norm()
-            yield fun( pairs_i.train,
-                           pairs_i.test)
+            output.append(fun( pairs_i,data_i))
+        return list(zip(*output))
+
     def corl(self):
         taboo=set(['data',self.target])
         arr_target=self.df[self.target].to_list()
@@ -177,9 +179,12 @@ def linear_reg(desc_path):
 
 def gauss_reg(desc_path):
     desc=DescDataset.read(desc_path)
-    alg=GaussAlg
-    out=list(desc.loo_iter(alg()))
-    print(out)
+    def helper( pairs,data):
+        pairs.norm()
+        return GaussAlg.exp( pairs.train,
+                             pairs.test)
+    out=desc.loo_exp(helper)
+    print(out[1])
 #    for pairs_i,data_i in desc.leve_one_out():
 #        pairs_i.norm()
 #        pred_i,std_i,true_i= alg.exp( pairs_i.train,
