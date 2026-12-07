@@ -1,15 +1,26 @@
 from sklearn.ensemble import RandomForestClassifier
 import base,clfs,dataset
 
-def make_forest(path_i):
-	data_i=dataset.read_csv(path_i)
-	n_samples=len(data_i)
-	split_i=base.Split.random(n_samples,p=0.9)
-	clf_type=clfs.TYPES["RF"]
-	forest=clf_type()
-	split_i.fit_clf(data_i,forest)
-	for tree_j in forest.get_trees(): 
-		print(type(tree_j))
+class Forest(object):
+	def __init__(self,trees):
+		self.trees=trees
 
+	@classmethod
+	def make(cls,path):
+		data=dataset.read_csv(path)
+		n_samples=len(data)
+		split=base.Split.random(n_samples,p=0.9)
+		clf_type=clfs.TYPES["RF"]
+		clf=clf_type()
+		split.fit_clf(data,clf)
+		trees=[ TreeAdapter(tree_j.tree_)
+		          for tree_j in clf.get_trees()] 
+		return cls(trees)
 
-make_forest("uci/data/cmc")
+class TreeAdapter(object):
+	def __init__( self,
+		          raw_tree):
+		self.raw_tree=raw_tree
+
+forest=Forest.make("uci/data/cmc")
+print(forest)
