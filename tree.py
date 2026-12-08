@@ -4,6 +4,9 @@ import base,clfs,dataset
 class Forest(object):
 	def __init__(self,trees):
 		self.trees=trees
+    
+	def __getitem__(self,i):
+		return self.trees[i]
 
 	@classmethod
 	def make(cls,path):
@@ -23,4 +26,4 @@ class TreeAdapter(object):
 		self.raw_tree=raw_tree
 
 forest=Forest.make("uci/data/cmc")
-print(forest)
+print(forest[0])
