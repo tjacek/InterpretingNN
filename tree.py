@@ -24,6 +24,16 @@ class TreeAdapter(object):
 	def __init__( self,
 		          raw_tree):
 		self.raw_tree=raw_tree
+    
+	def __len__(self):
+		return len(self.raw_tree.feature)
+	
+	def leafs(self):
+		for i in range(len(self)):
+			if( ( self.raw_tree.children_left[i]== -1) and 
+					(self.raw_tree.children_right[i]== -1)):
+				print(self.raw_tree.value[i])
+
 
 forest=Forest.make("uci/data/cmc")
-print(forest[0])
+print( forest[0].leafs())
