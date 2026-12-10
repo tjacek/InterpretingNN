@@ -28,12 +28,33 @@ class TreeAdapter(object):
 	def __len__(self):
 		return len(self.raw_tree.feature)
 	
+	def left(self,i):
+		return self.raw_tree.children_left[i]
+	
+	def right(self,i):
+		return self.raw_tree.children_right[i]
+	
+	def paths(self):
+		return self.paths_iter(0)
+
+	def paths_iter(self,i):
+		if( self.left(i)<0 or 
+			self.right(i)<0):
+			return [[i]]
+#		if(i<0):
+#			return [[]]
+		left_paths=self.paths_iter(self.left(i))
+		right_paths=self.paths_iter(self.right(i))
+		paths=left_paths+right_paths
+		return [ path_j+[i] for path_j in paths
+					if(not path_j is None)]
+
 	def leafs(self):
 		for i in range(len(self)):
 			if( ( self.raw_tree.children_left[i]== -1) and 
 					(self.raw_tree.children_right[i]== -1)):
-				print(self.raw_tree.value[i])
+				yield i
 
 
 forest=Forest.make("uci/data/cmc")
-print( forest[0].leafs())
+print( forest[0].paths())
