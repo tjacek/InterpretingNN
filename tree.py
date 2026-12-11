@@ -1,3 +1,4 @@
+import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 import base,clfs,dataset
 
@@ -24,6 +25,7 @@ class TreeAdapter(object):
 	def __init__( self,
 		          raw_tree):
 		self.raw_tree=raw_tree
+		self.parents_=None
     
 	def __len__(self):
 		return len(self.raw_tree.feature)
@@ -34,6 +36,23 @@ class TreeAdapter(object):
 	def right(self,i):
 		return self.raw_tree.children_right[i]
 	
+	@property
+	def parents(self):
+		if(self.parents_ is None):
+			n_nodes=len(self)
+			self.parents_= -2*np.ones((n_nodes,),dtype=int)
+			for i in range(n_nodes):
+				left_i=self.raw_tree.children_left[i]
+				right_i=self.raw_tree.children_right[i]
+				print(left_i)
+				print(right_i)
+				if(left_i<0 or right_i <0):
+					self.parents_[i]= -1
+					continue
+				self.parents_[left_i]=  i
+				self.parents_[right_i]= i
+		return self.parents_
+
 	def paths(self):
 		return self.paths_iter(0)
 
@@ -41,8 +60,6 @@ class TreeAdapter(object):
 		if( self.left(i)<0 or 
 			self.right(i)<0):
 			return [[i]]
-#		if(i<0):
-#			return [[]]
 		left_paths=self.paths_iter(self.left(i))
 		right_paths=self.paths_iter(self.right(i))
 		paths=left_paths+right_paths
@@ -57,4 +74,4 @@ class TreeAdapter(object):
 
 
 forest=Forest.make("uci/data/cmc")
-print( forest[0].paths())
+print( forest[0].parents)
