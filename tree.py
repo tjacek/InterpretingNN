@@ -42,10 +42,8 @@ class TreeAdapter(object):
 			n_nodes=len(self)
 			self.parents_= -2*np.ones((n_nodes,),dtype=int)
 			for i in range(n_nodes):
-				left_i=self.raw_tree.children_left[i]
-				right_i=self.raw_tree.children_right[i]
-				print(left_i)
-				print(right_i)
+				left_i=self.left(i)
+				right_i=self.right(i)
 				if(left_i<0 or right_i <0):
 					self.parents_[i]= -1
 					continue
@@ -54,6 +52,7 @@ class TreeAdapter(object):
 		return self.parents_
 
 	def paths(self):
+
 		return self.paths_iter(0)
 
 	def paths_iter(self,i):
@@ -67,11 +66,9 @@ class TreeAdapter(object):
 					if(not path_j is None)]
 
 	def leafs(self):
-		for i in range(len(self)):
-			if( ( self.raw_tree.children_left[i]== -1) and 
-					(self.raw_tree.children_right[i]== -1)):
+		for i,parent_i in enumerate(self.parents):
+			if(parent_i == (-1)):
 				yield i
 
-
 forest=Forest.make("uci/data/cmc")
-print( forest[0].parents)
+print( len(list(forest[0].leafs())) )
