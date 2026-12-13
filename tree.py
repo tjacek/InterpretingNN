@@ -38,37 +38,30 @@ class TreeAdapter(object):
 	
 	@property
 	def parents(self):
-		if(self.parents_ is None):
-			n_nodes=len(self)
-			self.parents_= -2*np.ones((n_nodes,),dtype=int)
-			for i in range(n_nodes):
-				left_i=self.left(i)
-				right_i=self.right(i)
-				if(left_i<0 or right_i <0):
-					self.parents_[i]= -1
-					continue
-				self.parents_[left_i]=  i
-				self.parents_[right_i]= i
+		if self.parents_ is None:
+			left = self.raw_tree.children_left
+			right = self.raw_tree.children_right
+			parents = np.full(len(self), -1, dtype=int)  
+			inner = np.flatnonzero(left >= 0)             
+			parents[left[inner]] = inner
+			parents[right[inner]] = inner
+			self.parents_ = parents
 		return self.parents_
+    
+	def leafs(self):
+		return np.flatnonzero(self.raw_tree.children_left < 0)
 
 	def paths(self):
-
-		return self.paths_iter(0)
-
-	def paths_iter(self,i):
-		if( self.left(i)<0 or 
-			self.right(i)<0):
-			return [[i]]
-		left_paths=self.paths_iter(self.left(i))
-		right_paths=self.paths_iter(self.right(i))
-		paths=left_paths+right_paths
-		return [ path_j+[i] for path_j in paths
-					if(not path_j is None)]
-
-	def leafs(self):
-		for i,parent_i in enumerate(self.parents):
-			if(parent_i == (-1)):
-				yield i
+ 		parents = self.parents.tolist()  
+		result = []
+		for leaf in self.leafs().tolist():
+			path = []
+			i = leaf
+			while i != -1:
+				path.append(i)
+				i = parents[i]
+			result.append(path) 
+		return result
 
 forest=Forest.make("uci/data/cmc")
 print( len(list(forest[0].leafs())) )
