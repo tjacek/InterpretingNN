@@ -62,6 +62,16 @@ class TreeAdapter(object):
 				i = parents[i]
 			result.append(path) 
 		return result
+class LeafPath(object):
+	def __init__(self,nodes):
+		self.nodes=nodes
+		self._unique=None
 
+	@property
+	def unique(self):
+		if(self,_unique is None):
+			self._unique=set(self.nodes)
+		return self._unique
+	 
 forest=Forest.make("uci/data/cmc")
 print( len(list(forest[0].leafs())) )
