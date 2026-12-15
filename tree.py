@@ -21,6 +21,12 @@ class Forest(object):
 		          for tree_j in clf.get_trees()] 
 		return cls(trees)
 
+	def all_paths(self):
+		paths=PathGroup()
+		for tree_i in self.trees:
+			paths+=tree_i.paths()
+		return paths
+
 class TreeAdapter(object):
 	def __init__( self,
 		          raw_tree):
@@ -52,7 +58,7 @@ class TreeAdapter(object):
 		return np.flatnonzero(self.raw_tree.children_left < 0)
 
 	def paths(self):
- 		parents = self.parents.tolist()  
+		parents = self.parents.tolist()  
 		result = []
 		for leaf in self.leafs().tolist():
 			path = []
@@ -60,8 +66,14 @@ class TreeAdapter(object):
 			while i != -1:
 				path.append(i)
 				i = parents[i]
-			result.append(path) 
+			result.append(LeafPath(path)) 
 		return result
+
+class PathGroup(list):
+	def n_unique(self):
+		return [len(path_i.unique ) 
+	                for path_i in self]
+
 class LeafPath(object):
 	def __init__(self,nodes):
 		self.nodes=nodes
@@ -69,9 +81,10 @@ class LeafPath(object):
 
 	@property
 	def unique(self):
-		if(self,_unique is None):
+		if(self._unique is None):
 			self._unique=set(self.nodes)
 		return self._unique
-	 
+
 forest=Forest.make("uci/data/cmc")
-print( len(list(forest[0].leafs())) )
+paths=forest.all_paths()
+print( paths.n_unique() )
