@@ -1,13 +1,32 @@
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
+from itertools import combinations  
 import base,clfs,dataset
 
 class Forest(object):
-	def __init__(self,trees):
+	def __init__( self,
+				  trees,
+				  n_feats):
 		self.trees=trees
+		self.n_feats=n_feats
     
 	def __getitem__(self,i):
 		return self.trees[i]
+
+	def matrix(self):
+		pairs = combinations(range(self.n_feats), 2)
+		matrix=np.zeros((self.n_feats,self.n_feats))
+		paths=self.all_paths()
+		for i,j in pairs:
+			count=0
+			for path_k in paths:
+				if( i in path_k.unique and 
+					j in path_k.unique):
+					count+=1
+			matrix[i][j]=count
+			matrix[j][i]=count
+		matrix/=len(paths)
+		return matrix
 
 	@classmethod
 	def make(cls,path):
@@ -19,7 +38,7 @@ class Forest(object):
 		split.fit_clf(data,clf)
 		trees=[ TreeAdapter(tree_j.tree_)
 		          for tree_j in clf.get_trees()] 
-		return cls(trees)
+		return cls(trees,data.dim())
 
 	def all_paths(self):
 		paths=PathGroup()
@@ -63,7 +82,7 @@ class TreeAdapter(object):
 			while i != -1:
 				path.append(i)
 				i = parents[i]
-			result.append(LeafPath(path)) 
+			result.append(LeafPath.make(path,self)) 
 		return result
 
 class PathGroup(list):
@@ -82,14 +101,13 @@ class LeafPath(object):
 	@property
 	def unique(self):
 		if(self._unique is None):
-			self._unique=set(self.nodes)
+			self._unique=set(self.feats)
 		return self._unique
 
 	@classmethod
 	def make(cls,nodes,tree):
 		feats=[tree.feat(i) for i in nodes]
-		return cls(nodes,tree)
+		return cls(nodes,feats)
 
 forest=Forest.make("uci/data/cmc")
-paths=forest.all_paths()
-print( paths.n_unique() )
+forest.matrix() 
