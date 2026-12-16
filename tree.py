@@ -36,12 +36,9 @@ class TreeAdapter(object):
 	def __len__(self):
 		return len(self.raw_tree.feature)
 	
-	def left(self,i):
-		return self.raw_tree.children_left[i]
-	
-	def right(self,i):
-		return self.raw_tree.children_right[i]
-	
+	def feat(self,i):
+		return self.raw_tree.feature[i]
+
 	@property
 	def parents(self):
 		if self.parents_ is None:
@@ -75,8 +72,11 @@ class PathGroup(list):
 	                for path_i in self]
 
 class LeafPath(object):
-	def __init__(self,nodes):
+	def __init__( self,
+		          nodes,
+		          feats):
 		self.nodes=nodes
+		self.feats=feats
 		self._unique=None
 
 	@property
@@ -84,6 +84,11 @@ class LeafPath(object):
 		if(self._unique is None):
 			self._unique=set(self.nodes)
 		return self._unique
+
+	@classmethod
+	def make(cls,nodes,tree):
+		feats=[tree.feat(i) for i in nodes]
+		return cls(nodes,tree)
 
 forest=Forest.make("uci/data/cmc")
 paths=forest.all_paths()
