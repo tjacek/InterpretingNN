@@ -20,8 +20,7 @@ class Forest(object):
 		for i,j in pairs:
 			count=0
 			for path_k in paths:
-				if( i in path_k.unique and 
-					j in path_k.unique):
+				if( path_k.check(i,j)):
 					count+=1
 			matrix[i][j]=count
 			matrix[j][i]=count
@@ -93,11 +92,16 @@ class PathGroup(list):
 class LeafPath(object):
 	def __init__( self,
 		          nodes,
-		          feats):
+		          feats,
+		          cat=None):
 		self.nodes=nodes
 		self.feats=feats
+		self.cat=cat
 		self._unique=None
 
+	def check(self,i,j):
+        return ( i in self.unique and 
+				 j in self.unique)
 	@property
 	def unique(self):
 		if(self._unique is None):
