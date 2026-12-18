@@ -76,6 +76,8 @@ class TreeAdapter(object):
 		parents = self.parents.tolist()  
 		result = []
 		for leaf in self.leafs().tolist():
+#			print(tree_i.cat())
+			print(self.cat(leaf))
 			path = []
 			i = leaf
 			while i != -1:
@@ -83,6 +85,10 @@ class TreeAdapter(object):
 				i = parents[i]
 			result.append(LeafPath.make(path,self)) 
 		return result
+
+	def cat(self,i):
+		value = self.raw_tree.value[i]
+		return np.argmax(value[0])
 
 class PathGroup(list):
 	def n_unique(self):
@@ -100,8 +106,9 @@ class LeafPath(object):
 		self._unique=None
 
 	def check(self,i,j):
-        return ( i in self.unique and 
+		return ( i in self.unique and 
 				 j in self.unique)
+
 	@property
 	def unique(self):
 		if(self._unique is None):
