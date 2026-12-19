@@ -1,6 +1,7 @@
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from itertools import combinations  
+from collections import defaultdict
 import base,clfs,dataset
 
 class Forest(object):
@@ -13,10 +14,19 @@ class Forest(object):
 	def __getitem__(self,i):
 		return self.trees[i]
 
-	def matrix(self):
+	def by_cat(self):
+		path_dict= defaultdict(list)
+		paths=self.all_paths()
+		for path_i in paths:
+			path_dict[path_i.cat].append(path_i)
+		return { cat_i: self.matrix(paths_i)
+	              for cat_i,paths_i in path_dict.items()}
+
+	def matrix(self,paths=None):
+		if(paths is None):
+			paths=self.all_paths()
 		pairs = combinations(range(self.n_feats), 2)
 		matrix=np.zeros((self.n_feats,self.n_feats))
-		paths=self.all_paths()
 		for i,j in pairs:
 			count=0
 			for path_k in paths:
@@ -75,15 +85,15 @@ class TreeAdapter(object):
 	def paths(self):
 		parents = self.parents.tolist()  
 		result = []
-		for leaf in self.leafs().tolist():
-#			print(tree_i.cat())
-			print(self.cat(leaf))
-			path = []
-			i = leaf
-			while i != -1:
-				path.append(i)
-				i = parents[i]
-			result.append(LeafPath.make(path,self)) 
+		for i in self.leafs().tolist():
+			path_i = []
+			j = i
+			while j != -1:
+				path_i.append(j)
+				j = parents[j]
+			leaf_i=LeafPath.make(path_i,self)
+			leaf_i.cat=self.cat(i)
+			result.append(leaf_i) 
 		return result
 
 	def cat(self,i):
@@ -120,5 +130,13 @@ class LeafPath(object):
 		feats=[tree.feat(i) for i in nodes]
 		return cls(nodes,feats)
 
+import plot
+
 forest=Forest.make("uci/data/cmc")
-forest.matrix() 
+matrix_dict=forest.by_cat()
+for cat_i,matrix_i in matrix_dict.items():
+	plot.show_heatmap(matrix_i,cat_i)
+#print(matrix_dict)
+#matrix=forest.matrix() 
+#plot.show_heatmap( matrix,
+#                   "cmc")
